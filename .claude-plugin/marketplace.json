@@ -1,0 +1,15 @@
+{
+  "name": "soylent-io",
+  "owner": {
+    "name": "soylent-io",
+    "url": "https://github.com/soylent-io"
+  },
+  "plugins": [
+    {
+      "name": "open-items",
+      "source": "./plugins/open-items",
+      "description": "Per-session open-items list: Claude's questions are added automatically, you or Claude tick them off."
+    }
+  ],
+  "description": "Claude Code plugins by soylent-io"
+}
