@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""open-items plugin. Per-session open-items file: <session cwd>/.claude/session-todos/<session_id>/open-items.md.
+"""open-items plugin. Per-session open-items file: <session cwd>/.claude/open-items/<session_id>/open-items.md.
 
-The path is fixed at the first hook call and kept in ~/.claude/session-todos/<sid>.path,
+The path is fixed at the first hook call and kept in ~/.claude/open-items/<sid>.path,
 so a later cd does not move it.
 
 Modes (argv[1]):
@@ -15,7 +15,7 @@ import re
 import sys
 from datetime import datetime
 
-INDEX = os.path.expanduser("~/.claude/session-todos")
+INDEX = os.path.expanduser("~/.claude/open-items")
 OPEN_RE = re.compile(r"^\s*- \[ \] (.*)$")
 
 
@@ -27,7 +27,7 @@ def path_for(sid, cwd):
     except FileNotFoundError:
         pass
     base = cwd or os.path.expanduser("~")
-    path = os.path.join(base, ".claude", "session-todos", sid, "open-items.md")
+    path = os.path.join(base, ".claude", "open-items", sid, "open-items.md")
     os.makedirs(INDEX, exist_ok=True)
     with open(ptr, "w") as f:
         f.write(path)
