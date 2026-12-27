@@ -33,6 +33,22 @@ started: 2026-12-26 11:59
   The session's path is kept in `~/.claude/open-items/<session-id>.path`.
 - In Claude Desktop the file opens in the file pane, since it is inside the session's folder.
 
+### Compared with the built-in task list
+
+Claude Code's [task list](https://code.claude.com/docs/en/interactive-mode.md) (TaskCreate/TaskUpdate, formerly TodoWrite; Ctrl+T)
+tracks a different thing. Nothing built in records Claude's questions.
+
+| | open-items | Built-in task list |
+|---|---|---|
+| Tracks | Questions Claude asked you, decisions left to you | Steps of Claude's own work |
+| Added by | Hooks (question dialog, next-step box); Claude for plain-text questions | Claude |
+| You can tick items | Yes: edit the file, or tell Claude | Not documented: ask Claude |
+| Stored | Markdown file in the session's working folder | `~/.claude/tasks/` |
+| Scope | One list per session | Per session; shared across sessions with `CLAUDE_CODE_TASK_LIST_ID` |
+| Enabled | When the plugin is installed | By default only on older models; on newer ones set `CLAUDE_CODE_ENABLE_TODO_TOOLS=1` |
+
+Both can be used together.
+
 ### Setup
 
 Keep the files out of git, once per machine:
