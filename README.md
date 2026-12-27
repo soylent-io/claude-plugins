@@ -12,4 +12,4 @@ then run `/reload-plugins` in running sessions.
 
 | Plugin | What it does |
 |---|---|
-| [open-items](plugins/open-items/README.md) | Per-session list of the questions Claude asked you, ticked off as they are answered |
+| [open-items](plugins/open-items/README.md) | Per-session list of the questions Claude asked you and the work it left for you, ticked off when done |

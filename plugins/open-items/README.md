@@ -25,9 +25,10 @@ started: 2026-12-26 11:59
 |---|---|
 | `SessionStart` | Creates the file and tells Claude its path and the rules below. |
 | `PostToolUse` on `AskUserQuestion` and `mcp__ccd_turn__wrap_up` | Appends each question asked (the question dialog, the Desktop next-step box) as `- [ ]`, skipping duplicates. |
-| `UserPromptSubmit` | Shows Claude the items still open, so it sees what you ticked. |
+| `UserPromptSubmit` | Reminds Claude of the rule and shows the items still open, so it sees what you ticked. |
 
-- Questions Claude asks in plain text are not detected by a hook: Claude appends them itself.
+- Questions Claude asks in plain text, and work it leaves for you or for later (a check, a follow-up, a manual step),
+  are not detected by a hook: Claude appends them itself.
 - Tick an item by changing it to `- [x]`, or tell Claude which ones are done. Claude ticks items once they are resolved.
 - The working folder is taken when the session starts; a later `cd` does not move the file.
   The session's path is kept in `~/.claude/open-items/<session-id>.path`.
@@ -40,8 +41,8 @@ tracks a different thing. Nothing built in records Claude's questions.
 
 | | open-items | Built-in task list |
 |---|---|---|
-| Tracks | Questions Claude asked you, decisions left to you | Steps of Claude's own work |
-| Added by | Hooks (question dialog, next-step box); Claude for plain-text questions | Claude |
+| Tracks | Questions Claude asked you, decisions and remaining work left to you | Steps of Claude's own work |
+| Added by | Hooks (question dialog, next-step box); Claude for plain-text questions and remaining work | Claude |
 | You can tick items | Yes: edit the file, or tell Claude | Not documented: ask Claude |
 | Stored | Markdown file in the session's working folder | `~/.claude/tasks/` |
 | Scope | One list per session | Per session; shared across sessions with `CLAUDE_CODE_TASK_LIST_ID` |

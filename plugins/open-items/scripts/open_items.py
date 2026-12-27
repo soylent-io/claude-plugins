@@ -7,7 +7,7 @@ so a later cd does not move it.
 Modes (argv[1]):
   start   SessionStart: create file, tell Claude its path and the rules.
   tool    PostToolUse on AskUserQuestion / wrap_up: append the questions asked.
-  prompt  UserPromptSubmit: show Claude the items still open (user may have ticked some).
+  prompt  UserPromptSubmit: repeat the rule and show the items still open (user may have ticked some).
 """
 import json
 import os
@@ -86,7 +86,9 @@ def main():
             f"This session's open-items file is {path}; link it as a markdown link when you mention it. "
             "Questions you ask via AskUserQuestion or wrap_up's ask are added to it automatically. "
             "When you ask the user a question or leave them a decision in plain text, append it yourself "
-            "as `- [ ] <question>`. When an item is answered or resolved, change it to `- [x]`. "
+            "as `- [ ] <question>`. When you tell the user something remains for them or for later "
+            "(a check, a follow-up, a manual step), append it as `- [ ] <task>` before you end the turn. "
+            "When an item is answered or resolved, change it to `- [x]`. "
             "The user may tick items too: treat `- [x]` as done.",
         )
     elif mode == "tool":
@@ -99,12 +101,13 @@ def main():
         append(path, qs)
     elif mode == "prompt":
         items = open_items(path)
+        text = (
+            f"Open-items file: {path}. Append questions and remaining work you leave to the user "
+            "as `- [ ]`; mark `- [x]` once resolved."
+        )
         if items:
-            context(
-                "UserPromptSubmit",
-                f"Open items in {path} (mark `- [x]` once this message or your work resolves one):\n"
-                + "\n".join(f"- {i}" for i in items),
-            )
+            text += "\nStill open:\n" + "\n".join(f"- {i}" for i in items)
+        context("UserPromptSubmit", text)
 
 
 if __name__ == "__main__":
