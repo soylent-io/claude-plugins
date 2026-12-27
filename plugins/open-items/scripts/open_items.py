@@ -8,7 +8,7 @@ Modes (argv[1]):
   start   SessionStart: create file, tell Claude its path and the rules.
   tool    PostToolUse on AskUserQuestion / wrap_up: append the questions asked.
   prompt  UserPromptSubmit: stamp new items, repeat the rule and show the items still open.
-  clear   `clear <file> [Nm|Nh|Nd]`: remove all items, or only those older than N minutes/hours/days.
+  clear   `clear <file> [Nm|Nh|Nd]`: remove ticked items, or only those older than N minutes/hours/days.
 """
 import json
 import os
@@ -19,6 +19,7 @@ from datetime import datetime, timedelta
 INDEX = os.path.expanduser("~/.claude/open-items")
 OPEN_RE = re.compile(r"^\s*- \[ \] (.*)$")
 ITEM_RE = re.compile(r"^\s*- \[[ xX]\] ")
+DONE_RE = re.compile(r"^\s*- \[[xX]\] ")
 STAMP_RE = re.compile(r"_\((?:\w+ )?(\d\d-\d\d \d\d:\d\d)\)_\s*$")
 
 
@@ -111,14 +112,15 @@ def clear(path, age):
         lines = f.readlines()
     keep, removed = [], 0
     for line in lines:
-        if ITEM_RE.match(line) and (cutoff is None or item_time(line, now) < cutoff):
+        if DONE_RE.match(line) and (cutoff is None or item_time(line, now) < cutoff):
             removed += 1
         else:
             keep.append(line)
     with open(path, "w") as f:
         f.writelines(keep)
-    left = sum(1 for l in keep if ITEM_RE.match(l))
-    print(f"Removed {removed} item(s) from {path}; {left} left.")
+    done = sum(1 for l in keep if DONE_RE.match(l))
+    left = sum(1 for l in keep if OPEN_RE.match(l))
+    print(f"Removed {removed} ticked item(s) from {path}; {left} open, {done} ticked left.")
 
 
 def context(event, text):

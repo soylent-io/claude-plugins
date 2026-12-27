@@ -40,7 +40,8 @@ started: 2026-12-26 11:59
 that are still open, skipping resolved ones and items already in the list. Use it in a session that was running
 before the plugin was installed or loaded: hooks only see what happens after the plugin loads.
 
-`/open-items:clear [Nm|Nh|Nd]` removes all items, open and ticked, or with an age only those older than it:
+`/open-items:clear [Nm|Nh|Nd]` removes ticked items, all of them or with an age only those older than it
+(open items stay):
 `/open-items:clear 30m`, `/open-items:clear 12h`, `/open-items:clear 3d`. Age is taken from each item's stamp;
 an item not stamped yet counts as new.
 
