@@ -1,6 +1,6 @@
 {
   "name": "open-items",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "Per-session open-items list of Claude's questions and the work it left for you; you or Claude tick them off.",
   "author": {
     "name": "soylent-io",

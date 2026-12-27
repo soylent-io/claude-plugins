@@ -36,14 +36,17 @@ started: 2026-12-26 11:59
 
 ### Commands
 
-`/open-items:import` has Claude go through the conversation so far and add the questions and remaining work
-that are still open, skipping resolved ones and items already in the list. Use it in a session that was running
-before the plugin was installed or loaded: hooks only see what happens after the plugin loads.
+| Command | Does |
+|---|---|
+| `/open-items:show` | Opens the list in the Claude Desktop Files pane; elsewhere prints the items. |
+| `/open-items:import` | Adds the questions and remaining work still open in the conversation so far, skipping resolved ones and items already listed. |
+| `/open-items:clear [Nm\|Nh\|Nd]` | Removes ticked items: all of them, or with an age only those older than it (`30m`, `12h`, `3d`). Open items stay. |
 
-`/open-items:clear [Nm|Nh|Nd]` removes ticked items, all of them or with an age only those older than it
-(open items stay):
-`/open-items:clear 30m`, `/open-items:clear 12h`, `/open-items:clear 3d`. Age is taken from each item's stamp;
-an item not stamped yet counts as new.
+- Plugin commands always carry the plugin's prefix, so there is no bare `/open-items`.
+- Use `import` in a session that was running before the plugin was installed or loaded:
+  hooks only see what happens after the plugin loads.
+- `clear` takes each item's age from its time stamp. The `UserPromptSubmit` hook stamps items added by hand;
+  an item not stamped yet counts as new.
 
 ### Compared with the built-in task list
 
