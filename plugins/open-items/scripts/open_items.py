@@ -7,16 +7,19 @@ so a later cd does not move it.
 Modes (argv[1]):
   start   SessionStart: create file, tell Claude its path and the rules.
   tool    PostToolUse on AskUserQuestion / wrap_up: append the questions asked.
-  prompt  UserPromptSubmit: repeat the rule and show the items still open (user may have ticked some).
+  prompt  UserPromptSubmit: stamp new items, repeat the rule and show the items still open.
+  clear   `clear <file> [Nm|Nh|Nd]`: remove all items, or only those older than N minutes/hours/days.
 """
 import json
 import os
 import re
 import sys
-from datetime import datetime
+from datetime import datetime, timedelta
 
 INDEX = os.path.expanduser("~/.claude/open-items")
 OPEN_RE = re.compile(r"^\s*- \[ \] (.*)$")
+ITEM_RE = re.compile(r"^\s*- \[[ xX]\] ")
+STAMP_RE = re.compile(r"_\((?:\w+ )?(\d\d-\d\d \d\d:\d\d)\)_\s*$")
 
 
 def path_for(sid, cwd):
@@ -67,12 +70,66 @@ def append(path, items):
             f.writelines(new)
 
 
+def stamp_new(path):
+    """Give items added by hand a time stamp, so clear can age them."""
+    with open(path) as f:
+        lines = f.readlines()
+    stamp = f"{datetime.now():%m-%d %H:%M}"
+    changed = False
+    for i, line in enumerate(lines):
+        if ITEM_RE.match(line) and not STAMP_RE.search(line):
+            body = line.rstrip("\n").rstrip()
+            if body.endswith("_(imported)_"):
+                body = body[: -len("_(imported)_")] + f"_(imported {stamp})_"
+            else:
+                body += f"  _(added {stamp})_"
+            lines[i] = body + "\n"
+            changed = True
+    if changed:
+        with open(path, "w") as f:
+            f.writelines(lines)
+
+
+def item_time(line, now):
+    m = STAMP_RE.search(line)
+    if not m:
+        return now  # not stamped yet: just added
+    t = datetime.strptime(f"{now.year}-{m.group(1)}", "%Y-%m-%d %H:%M")
+    return t.replace(year=now.year - 1) if t > now + timedelta(days=1) else t
+
+
+def clear(path, age):
+    now = datetime.now()
+    cutoff = None
+    if age:
+        m = re.fullmatch(r"(\d+)([mhd])", age.strip().lower())
+        if not m:
+            sys.exit(f"bad age {age!r}: use Nm, Nh or Nd, e.g. 30m, 12h or 3d")
+        unit = {"m": "minutes", "h": "hours", "d": "days"}[m.group(2)]
+        cutoff = now - timedelta(**{unit: int(m.group(1))})
+    with open(path) as f:
+        lines = f.readlines()
+    keep, removed = [], 0
+    for line in lines:
+        if ITEM_RE.match(line) and (cutoff is None or item_time(line, now) < cutoff):
+            removed += 1
+        else:
+            keep.append(line)
+    with open(path, "w") as f:
+        f.writelines(keep)
+    left = sum(1 for l in keep if ITEM_RE.match(l))
+    print(f"Removed {removed} item(s) from {path}; {left} left.")
+
+
 def context(event, text):
     print(json.dumps({"hookSpecificOutput": {"hookEventName": event, "additionalContext": text}}))
 
 
 def main():
     mode = sys.argv[1]
+    if mode == "clear":
+        clear(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else "")
+        return
     data = json.load(sys.stdin)
     sid = data.get("session_id")
     if not sid:
@@ -100,6 +157,7 @@ def main():
             qs = [inp.get("ask", "")]
         append(path, qs)
     elif mode == "prompt":
+        stamp_new(path)
         items = open_items(path)
         text = (
             f"Open-items file: {path}. Append questions and remaining work you leave to the user "

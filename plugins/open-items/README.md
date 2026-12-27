@@ -25,7 +25,7 @@ started: 2026-12-26 11:59
 |---|---|
 | `SessionStart` | Creates the file and tells Claude its path and the rules below. |
 | `PostToolUse` on `AskUserQuestion` and `mcp__ccd_turn__wrap_up` | Appends each question asked (the question dialog, the Desktop next-step box) as `- [ ]`, skipping duplicates. |
-| `UserPromptSubmit` | Reminds Claude of the rule and shows the items still open, so it sees what you ticked. |
+| `UserPromptSubmit` | Time-stamps items added by hand, reminds Claude of the rule and shows the items still open, so it sees what you ticked. |
 
 - Questions Claude asks in plain text, and work it leaves for you or for later (a check, a follow-up, a manual step),
   are not detected by a hook: Claude appends them itself.
@@ -34,11 +34,15 @@ started: 2026-12-26 11:59
   The session's path is kept in `~/.claude/open-items/<session-id>.path`.
 - In Claude Desktop the file opens in the file pane, since it is inside the session's folder.
 
-### Command
+### Commands
 
 `/open-items:import` has Claude go through the conversation so far and add the questions and remaining work
 that are still open, skipping resolved ones and items already in the list. Use it in a session that was running
 before the plugin was installed or loaded: hooks only see what happens after the plugin loads.
+
+`/open-items:clear [Nm|Nh|Nd]` removes all items, open and ticked, or with an age only those older than it:
+`/open-items:clear 30m`, `/open-items:clear 12h`, `/open-items:clear 3d`. Age is taken from each item's stamp;
+an item not stamped yet counts as new.
 
 ### Compared with the built-in task list
 
