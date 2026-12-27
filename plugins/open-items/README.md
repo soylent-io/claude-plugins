@@ -34,6 +34,12 @@ started: 2026-12-26 11:59
   The session's path is kept in `~/.claude/open-items/<session-id>.path`.
 - In Claude Desktop the file opens in the file pane, since it is inside the session's folder.
 
+### Command
+
+`/open-items:import` has Claude go through the conversation so far and add the questions and remaining work
+that are still open, skipping resolved ones and items already in the list. Use it in a session that was running
+before the plugin was installed or loaded: hooks only see what happens after the plugin loads.
+
 ### Compared with the built-in task list
 
 Claude Code's [task list](https://code.claude.com/docs/en/interactive-mode.md) (TaskCreate/TaskUpdate, formerly TodoWrite; Ctrl+T)

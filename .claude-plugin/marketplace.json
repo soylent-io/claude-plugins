@@ -8,7 +8,7 @@
     {
       "name": "open-items",
       "source": "./plugins/open-items",
-      "description": "Per-session open-items list: Claude's questions are added automatically, you or Claude tick them off."
+      "description": "Per-session open-items list of Claude's questions and the work it left for you; you or Claude tick them off."
     }
   ],
   "description": "Claude Code plugins by soylent-io"
