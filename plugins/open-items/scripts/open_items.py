@@ -21,6 +21,17 @@ OPEN_RE = re.compile(r"^\s*- \[ \] (.*)$")
 ITEM_RE = re.compile(r"^\s*- \[[ xX]\] ")
 DONE_RE = re.compile(r"^\s*- \[[xX]\] ")
 STAMP_RE = re.compile(r"_\((?:\w+ )?(\d\d-\d\d \d\d:\d\d)\)_\s*$")
+TAG_RE = re.compile(r"\s*_\((\w+)[^)]*\)_\s*$")  # any trailing _(...)_ tag
+
+
+def text_of(item):
+    """Item text without trailing tags, for duplicate checks."""
+    while True:
+        m = TAG_RE.search(item)
+        if not m:
+            break
+        item = item[: m.start()]
+    return " ".join(item.split()).lower()
 
 
 def path_for(sid, cwd):
@@ -58,17 +69,19 @@ def open_items(path):
 
 
 def append(path, items):
-    with open(path) as f:
-        existing = f.read()
+    """Append new questions; return the ones added."""
+    seen = {text_of(i) for i in open_items(path)}
     stamp = f"{datetime.now():%m-%d %H:%M}"
-    new = []
+    added = []
     for q in items:
         q = " ".join(q.split())
-        if q and f"] {q}" not in existing:
-            new.append(f"- [ ] {q}  _(asked {stamp})_\n")
-    if new:
+        if q and text_of(q) not in seen:
+            seen.add(text_of(q))
+            added.append(q)
+    if added:
         with open(path, "a") as f:
-            f.writelines(new)
+            f.writelines(f"- [ ] {q}  _(asked {stamp})_\n" for q in added)
+    return added
 
 
 def stamp_new(path):
@@ -80,8 +93,9 @@ def stamp_new(path):
     for i, line in enumerate(lines):
         if ITEM_RE.match(line) and not STAMP_RE.search(line):
             body = line.rstrip("\n").rstrip()
-            if body.endswith("_(imported)_"):
-                body = body[: -len("_(imported)_")] + f"_(imported {stamp})_"
+            m = TAG_RE.search(body)
+            if m:  # a tag without a time, e.g. _(imported)_ or _(asked 12-28)_
+                body = body[: m.start()] + f"  _({m.group(1)} {stamp})_"
             else:
                 body += f"  _(added {stamp})_"
             lines[i] = body + "\n"
@@ -143,10 +157,13 @@ def main():
         context(
             "SessionStart",
             f"This session's open-items file is {path}; link it as a markdown link when you mention it. "
-            "Questions you ask via AskUserQuestion or wrap_up's ask are added to it automatically. "
+            "Questions you ask via AskUserQuestion or wrap_up's ask are added to it automatically: "
+            "don't add those yourself. "
             "When you ask the user a question or leave them a decision in plain text, append it yourself "
             "as `- [ ] <question>`. When you tell the user something remains for them or for later "
             "(a check, a follow-up, a manual step), append it as `- [ ] <task>` before you end the turn. "
+            "No duplicates: read the file first, and if an item on the same matter is there, reword that "
+            "line instead of adding one. Write no time stamps: the hooks add them. "
             "When an item is answered or resolved, change it to `- [x]`. "
             "The user may tick items too: treat `- [x]` as done.",
         )
@@ -157,13 +174,21 @@ def main():
             qs = [q.get("question", "") for q in inp.get("questions", [])]
         else:
             qs = [inp.get("ask", "")]
-        append(path, qs)
+        added = append(path, qs)
+        others = [i for i in open_items(path) if text_of(i) not in {text_of(q) for q in added}]
+        if added and others:
+            context(
+                "PostToolUse",
+                "Added to open-items: " + "; ".join(f"\"{q}\"" for q in added) + ". If it repeats or replaces one of the "
+                "open items below, delete that older line from the file so the list has no duplicates:\n"
+                + "\n".join(f"- {i}" for i in others),
+            )
     elif mode == "prompt":
         stamp_new(path)
         items = open_items(path)
         text = (
             f"Open-items file: {path}. Append questions and remaining work you leave to the user "
-            "as `- [ ]`; mark `- [x]` once resolved."
+            "as `- [ ]` (no duplicates: reword an item on the same matter instead); mark `- [x]` once resolved."
         )
         if items:
             text += "\nStill open:\n" + "\n".join(f"- {i}" for i in items)

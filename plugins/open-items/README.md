@@ -24,7 +24,7 @@ started: 2026-12-26 11:59
 | Hook | Does |
 |---|---|
 | `SessionStart` | Creates the file and tells Claude its path and the rules below. |
-| `PostToolUse` on `AskUserQuestion` and `mcp__ccd_turn__wrap_up` | Appends each question asked (the question dialog, the Desktop next-step box) as `- [ ]`, skipping duplicates. |
+| `PostToolUse` on `AskUserQuestion` and `mcp__ccd_turn__wrap_up` | Appends each question asked (the question dialog, the Desktop next-step box) as `- [ ]`, skipping ones already open. When other items are open, it shows them to Claude so it deletes an older item the new question repeats. |
 | `UserPromptSubmit` | Time-stamps items added by hand, reminds Claude of the rule and shows the items still open, so it sees what you ticked. |
 
 - Questions Claude asks in plain text, and work it leaves for you or for later (a check, a follow-up, a manual step),
