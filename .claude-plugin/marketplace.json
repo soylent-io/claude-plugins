@@ -9,6 +9,11 @@
       "name": "open-items",
       "source": "./plugins/open-items",
       "description": "Per-session open-items list of Claude's questions and the work it left for you; you or Claude tick them off."
+    },
+    {
+      "name": "session-checklist",
+      "source": "./plugins/session-checklist",
+      "description": "Claude keeps the built-in task list as a checklist of what the session still owes: work, decisions, points to discuss and follow-ups."
     }
   ],
   "description": "Claude Code plugins by soylent-io"

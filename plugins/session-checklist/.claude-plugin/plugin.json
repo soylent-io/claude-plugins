@@ -1,0 +1,11 @@
+{
+  "name": "session-checklist",
+  "version": "0.1.0",
+  "description": "Claude keeps the built-in task list as a checklist of what the session still owes: work, decisions, points to discuss and follow-ups.",
+  "author": {
+    "name": "soylent-io",
+    "url": "https://github.com/soylent-io"
+  },
+  "repository": "https://github.com/soylent-io/claude-plugins",
+  "license": "MIT"
+}
